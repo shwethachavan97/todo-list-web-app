@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>TaskFlow — To-Do List</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(22, 33, 52, .88);
+      --panel-2: #1b2940;
+      --text: #edf3ff;
+      --muted: #9aa9c0;
+      --accent: #7c9cff;
+      --accent-2: #9c7cff;
+      --danger: #ff7185;
+      --border: rgba(180, 198, 230, .16);
+      --shadow: 0 22px 60px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 34px 16px;
+      color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #263b69 0, transparent 32%),
+                  radial-gradient(circle at 90% 85%, #34275f 0, transparent 30%), var(--bg);
+    }
+    button, input { font: inherit; }
+    .app { width: min(760px, 100%); margin: 0 auto; }
+    header { margin: 12px 0 25px; }
+    .eyebrow { color: #a9bbff; text-transform: uppercase; letter-spacing: .18em; font-size: .72rem; font-weight: 800; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 8px 0 7px; letter-spacing: -.045em; }
+    .subtitle { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+      box-shadow: var(--shadow); backdrop-filter: blur(16px); padding: 22px;
+    }
+    .entry { display: flex; gap: 10px; }
+    .entry input {
+      flex: 1; min-width: 0; padding: 15px 16px; color: var(--text);
+      background: #101b2d; border: 1px solid var(--border); border-radius: 13px; outline: none;
+      transition: border .2s, box-shadow .2s;
+    }
+    .entry input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #7c9cff24; }
+    .btn {
+      border: 1px solid var(--accent); color: #eaf0ff; background: transparent; border-radius: 13px;
+      padding: 12px 17px; font-weight: 750; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .btn:hover { background: #7c9cff1c; box-shadow: 0 7px 22px #7c9cff20; }
+    .btn:active { transform: scale(.95); }
+    .btn.primary { background: linear-gradient(120deg, #6489ff, #987bff); border-color: transparent; }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 2px 14px; }
+    .count { color: var(--muted); font-size: .9rem; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      border-radius: 999px; padding: 8px 12px; cursor: pointer; transition: .18s;
+    }
+    .filter:hover { color: var(--text); background: #ffffff0b; }
+    .filter.active { color: #dce5ff; border-color: #7c9cff70; background: #7c9cff18; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+    .task {
+      display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
+      animation: appear .25s ease both;
+    }
+    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .check {
+      width: 21px; height: 21px; flex: 0 0 21px; accent-color: #829cff; cursor: pointer;
+    }
+    .task-text { flex: 1; overflow-wrap: anywhere; }
+    .task.done .task-text { color: #8291a9; text-decoration: line-through; }
+    .actions { display: flex; gap: 5px; }
+    .icon-btn {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px;
+      border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+      transition: .18s;
+    }
+    .icon-btn:hover { border-color: var(--border); color: var(--text); background: #ffffff0b; }
+    .icon-btn.delete:hover { color: var(--danger); border-color: #ff718550; }
+    .empty { text-align: center; color: var(--muted); padding: 34px 12px 22px; }
+    .empty strong { display: block; color: var(--text); margin-bottom: 6px; }
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 17px; color: var(--muted); font-size: .82rem; }
+    .clear { color: var(--muted); border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .clear:hover { color: var(--danger); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 540px) {
+      body { padding: 20px 12px; }
+      .card { padding: 16px; border-radius: 18px; }
+      .entry { flex-direction: column; }
+      .entry .btn { width: 100%; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .filters { width: 100%; }
+      .filter { flex: 1; }
+      .task { padding: 11px; gap: 9px; }
+      .footer { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="eyebrow">Make today count</div>
+      <h1>TaskFlow<span aria-hidden="true">.</span></h1>
+      <p class="subtitle">A calmer way to organize your day.</p>
+    </header>
+
+    <section class="card" aria-label="Task manager">
+      <form class="entry" id="taskForm">
+        <label class="sr-only" for="taskInput">New task</label>
+        <input id="taskInput" type="text" maxlength="120" placeholder="What needs to get done?" autocomplete="off" required>
+        <button class="btn primary" type="submit">＋ Add task</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="count" id="taskCount" aria-live="polite">0 tasks</div>
+        <nav class="filters" aria-label="Filter tasks">
+          <button class="filter active" type="button" data-filter="all">All</button>
+          <button class="filter" type="button" data-filter="active">Active</button>
+          <button class="filter" type="button" data-filter="completed">Completed</button>
+        </nav>
+      </div>
+
+      <ul id="taskList"></ul>
+      <div class="empty" id="emptyState">
+        <strong>Nothing on your list yet</strong>
+        Add a task above and make a start.
+      </div>
+
+      <div class="footer">
+        <span id="remaining">0 tasks left</span>
+        <button class="clear" id="clearCompleted" type="button">Clear completed</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "taskflow-tasks-v1";
+    const form = document.getElementById("taskForm");
+    const input = document.getElementById("taskInput");
+    const list = document.getElementById("taskList");
+    const count = document.getElementById("taskCount");
+    const remaining = document.getElementById("remaining");
+    const emptyState = document.getElementById("emptyState");
+    const clearCompleted = document.getElementById("clearCompleted");
+    const filterButtons = [...document.querySelectorAll(".filter")];
+
+    let tasks = loadTasks();
+    let currentFilter = "all";
+
+    function loadTasks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(saved) ? saved.filter(task =>
+          task && typeof task.id === "string" &&
+          typeof task.text === "string" &&
+          typeof task.completed === "boolean"
+        ) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function addTask(text) {
+      tasks.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), text, completed: false });
+      saveTasks();
+      render();
+    }
+
+    function updateTask(id, changes) {
+      tasks = tasks.map(task => task.id === id ? { ...task, ...changes } : task);
+      saveTasks();
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      saveTasks();
+      render();
+    }
+
+    function makeButton(label, className, action, title) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function render() {
+      list.replaceChildren();
+      const visibleTasks = tasks.filter(task =>
+        currentFilter === "all" ||
+        (currentFilter === "active" && !task.completed) ||
+        (currentFilter === "completed" && task.completed)
+      );
+
+      visibleTasks.forEach(task => {
+        const item = document.createElement("li");
+        item.className = `task${task.completed ? " done" : ""}`;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "check";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute("aria-label", `Mark ${task.text} as ${task.completed ? "active" : "completed"}`);
+        checkbox.addEventListener("change", () => updateTask(task.id, { completed: checkbox.checked }));
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = task.text;
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        actions.append(
+          makeButton("✎", "icon-btn", () => {
+            const edited = prompt("Edit your task:", task.text);
+            if (edited !== null && edited.trim()) updateTask(task.id, { text: edited.trim().slice(0, 120) });
+          }, `Edit ${task.text}`),
+          makeButton("×", "icon-btn delete", () => deleteTask(task.id), `Delete ${task.text}`)
+        );
+
+        item.append(checkbox, text, actions);
+        list.append(item);
+      });
+
+      const activeCount = tasks.filter(task => !task.completed).length;
+      count.textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
+      remaining.textContent = `${activeCount} ${activeCount === 1 ? "task" : "tasks"} left`;
+      emptyState.hidden = visibleTasks.length > 0;
+      clearCompleted.disabled = !tasks.some(task => task.completed);
+      clearCompleted.style.opacity = clearCompleted.disabled ? ".45" : "1";
+      clearCompleted.style.cursor = clearCompleted.disabled ? "not-allowed" : "pointer";
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      addTask(text);
+      input.value = "";
+      input.focus();
+    });
+
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+        filterButtons.forEach(item => item.classList.toggle("active", item === button));
+        render();
+      });
+    });
+
+    clearCompleted.addEventListener("click", () => {
+      tasks = tasks.filter(task => !task.completed);
+      saveTasks();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
