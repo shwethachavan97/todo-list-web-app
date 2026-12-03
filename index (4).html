@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
-  <title>TaskFlow — To-Do List</title>
+  <title>My Smart Task Manager — To-Do List</title>
   <style>
     :root {
       --bg: #0b1220;
@@ -18,99 +19,336 @@
       --border: rgba(180, 198, 230, .16);
       --shadow: 0 22px 60px rgba(0, 0, 0, .28);
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      margin: 0; min-height: 100vh; padding: 34px 16px;
-      color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      padding: 34px 16px;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
       background: radial-gradient(circle at 15% 10%, #263b69 0, transparent 32%),
-                  radial-gradient(circle at 90% 85%, #34275f 0, transparent 30%), var(--bg);
+        radial-gradient(circle at 90% 85%, #34275f 0, transparent 30%), var(--bg);
     }
-    button, input { font: inherit; }
-    .app { width: min(760px, 100%); margin: 0 auto; }
-    header { margin: 12px 0 25px; }
-    .eyebrow { color: #a9bbff; text-transform: uppercase; letter-spacing: .18em; font-size: .72rem; font-weight: 800; }
-    h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 8px 0 7px; letter-spacing: -.045em; }
-    .subtitle { margin: 0; color: var(--muted); }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(760px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      margin: 12px 0 25px;
+    }
+
+    .eyebrow {
+      color: #a9bbff;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 3rem);
+      margin: 8px 0 7px;
+      letter-spacing: -.045em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
-      box-shadow: var(--shadow); backdrop-filter: blur(16px); padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      padding: 22px;
     }
-    .entry { display: flex; gap: 10px; }
+
+    .entry {
+      display: flex;
+      gap: 10px;
+    }
+
     .entry input {
-      flex: 1; min-width: 0; padding: 15px 16px; color: var(--text);
-      background: #101b2d; border: 1px solid var(--border); border-radius: 13px; outline: none;
+      flex: 1;
+      min-width: 0;
+      padding: 15px 16px;
+      color: var(--text);
+      background: #101b2d;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      outline: none;
       transition: border .2s, box-shadow .2s;
     }
-    .entry input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #7c9cff24; }
+
+    .entry input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #7c9cff24;
+    }
+
     .btn {
-      border: 1px solid var(--accent); color: #eaf0ff; background: transparent; border-radius: 13px;
-      padding: 12px 17px; font-weight: 750; cursor: pointer;
+      border: 1px solid var(--accent);
+      color: #eaf0ff;
+      background: transparent;
+      border-radius: 13px;
+      padding: 12px 17px;
+      font-weight: 750;
+      cursor: pointer;
       transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
     }
-    .btn:hover { background: #7c9cff1c; box-shadow: 0 7px 22px #7c9cff20; }
-    .btn:active { transform: scale(.95); }
-    .btn.primary { background: linear-gradient(120deg, #6489ff, #987bff); border-color: transparent; }
-    .btn.primary:hover { filter: brightness(1.1); }
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 2px 14px; }
-    .count { color: var(--muted); font-size: .9rem; }
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .btn:hover {
+      background: #7c9cff1c;
+      box-shadow: 0 7px 22px #7c9cff20;
+    }
+
+    .btn:active {
+      transform: scale(.95);
+    }
+
+    .btn.primary {
+      background: linear-gradient(120deg, #6489ff, #987bff);
+      border-color: transparent;
+    }
+
+    .btn.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 2px 14px;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .filter {
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      border-radius: 999px; padding: 8px 12px; cursor: pointer; transition: .18s;
-    }
-    .filter:hover { color: var(--text); background: #ffffff0b; }
-    .filter.active { color: #dce5ff; border-color: #7c9cff70; background: #7c9cff18; }
-    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
-    .task {
-      display: flex; align-items: center; gap: 12px; padding: 13px 14px;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
-      animation: appear .25s ease both;
-    }
-    @keyframes appear { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-    .check {
-      width: 21px; height: 21px; flex: 0 0 21px; accent-color: #829cff; cursor: pointer;
-    }
-    .task-text { flex: 1; overflow-wrap: anywhere; }
-    .task.done .task-text { color: #8291a9; text-decoration: line-through; }
-    .actions { display: flex; gap: 5px; }
-    .icon-btn {
-      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px;
-      border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
       transition: .18s;
     }
-    .icon-btn:hover { border-color: var(--border); color: var(--text); background: #ffffff0b; }
-    .icon-btn.delete:hover { color: var(--danger); border-color: #ff718550; }
-    .empty { text-align: center; color: var(--muted); padding: 34px 12px 22px; }
-    .empty strong { display: block; color: var(--text); margin-bottom: 6px; }
-    .footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 17px; color: var(--muted); font-size: .82rem; }
-    .clear { color: var(--muted); border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    .clear:hover { color: var(--danger); }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    .filter:hover {
+      color: var(--text);
+      background: #ffffff0b;
+    }
+
+    .filter.active {
+      color: #dce5ff;
+      border-color: #7c9cff70;
+      background: #7c9cff18;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 9px;
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      animation: appear .25s ease both;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .check {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      accent-color: #829cff;
+      cursor: pointer;
+    }
+
+    .task-text {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .task.done .task-text {
+      color: #8291a9;
+      text-decoration: line-through;
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border);
+      color: var(--text);
+      background: #ffffff0b;
+    }
+
+    .icon-btn.delete:hover {
+      color: var(--danger);
+      border-color: #ff718550;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 34px 12px 22px;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 17px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .clear {
+      color: var(--muted);
+      border: 0;
+      background: none;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .clear:hover {
+      color: var(--danger);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     @media (max-width: 540px) {
-      body { padding: 20px 12px; }
-      .card { padding: 16px; border-radius: 18px; }
-      .entry { flex-direction: column; }
-      .entry .btn { width: 100%; }
-      .toolbar { align-items: flex-start; flex-direction: column; }
-      .filters { width: 100%; }
-      .filter { flex: 1; }
-      .task { padding: 11px; gap: 9px; }
-      .footer { align-items: flex-start; flex-direction: column; }
+      body {
+        padding: 20px 12px;
+      }
+
+      .card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .entry {
+        flex-direction: column;
+      }
+
+      .entry .btn {
+        width: 100%;
+      }
+
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .filters {
+        width: 100%;
+      }
+
+      .filter {
+        flex: 1;
+      }
+
+      .task {
+        padding: 11px;
+        gap: 9px;
+      }
+
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="app">
     <header>
       <div class="eyebrow">Make today count</div>
-      <h1>TaskFlow<span aria-hidden="true">.</span></h1>
-      <p class="subtitle">A calmer way to organize your day.</p>
+      <h1>My Smart Task Manager<span aria-hidden="true">.</span></h1>
+      <p class="subtitle">A smarter way to organize your daily tasks.</p>
     </header>
 
     <section class="card" aria-label="Task manager">
       <form class="entry" id="taskForm">
         <label class="sr-only" for="taskInput">New task</label>
-        <input id="taskInput" type="text" maxlength="120" placeholder="What needs to get done?" autocomplete="off" required>
+        <input id="taskInput" type="text" maxlength="120" placeholder="What needs to get done?" autocomplete="off"
+          required>
         <button class="btn primary" type="submit">＋ Add task</button>
       </form>
 
@@ -269,4 +507,5 @@
     render();
   </script>
 </body>
+
 </html>
